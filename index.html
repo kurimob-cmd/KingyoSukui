@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kingyo Sukui — Goldfish Scooping | 金魚すくい</title>
+<meta name="description" content="Scoop goldfish with a fragile paper net at a Japanese summer festival. 12 varieties to collect in your encyclopedia. Free, no sign-up, runs in your browser.">
+<meta property="og:title" content="Kingyo Sukui — Goldfish Scooping">
+<meta property="og:description" content="How many goldfish can you scoop before the paper net tears? Collect all 12 varieties!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kurimob-cmd.github.io/KingyoSukui/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Kaisei+Tokumin:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Kaisei Tokumin",serif;background:linear-gradient(180deg,#141b3d 0%,#1d2a5e 55%,#0e1430 100%);color:#fff8ec;min-height:100vh}
+header{text-align:center;padding:14px 10px 4px;position:relative}
+.lanterns{font-size:20px;letter-spacing:14px;opacity:.95}
+h1{font-family:"Yuji Syuku",serif;font-size:clamp(34px,8vw,54px);margin:2px 0 0;color:#ffd76a;text-shadow:0 3px 0 #b03a2e,0 6px 18px rgba(0,0,0,.5)}
+.sub{margin:2px 0 8px;color:#cdd8ff;font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 10px 30px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chip{background:rgba(255,248,236,.1);border:1px solid rgba(255,215,106,.45);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
+#poiBarWrap{flex:1 1 200px;max-width:340px;background:rgba(0,0,0,.35);border:1px solid rgba(255,215,106,.45);border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+#poiBarOuter{flex:1;height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+#poiBar{height:100%;width:100%;background:linear-gradient(90deg,#7fd08a,#ffd76a);border-radius:6px;transition:width .25s}
+#tank{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 6px #8a5a33,inset 0 0 0 10px #6e4525}
+canvas#game{display:block;width:100%;height:auto;touch-action:none;cursor:none}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+button{font-family:inherit;font-weight:800;font-size:15px;border:none;border-radius:999px;padding:10px 20px;cursor:pointer;background:#c0392b;color:#fff;box-shadow:0 4px 0 #7e241a;transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #7e241a}
+button.alt{background:#2e5e8c;box-shadow:0 4px 0 #1b3a57}
+button.gold{background:#d99a26;box-shadow:0 4px 0 #96690f;color:#2a1c00}
+.how{background:rgba(255,248,236,.08);border:1px solid rgba(255,215,106,.3);border-radius:16px;padding:12px 18px;font-size:14.5px;line-height:1.65}
+.how b{color:#ffd76a}
+#toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-50%) scale(.9);background:rgba(20,16,8,.88);border:2px solid #ffd76a;color:#ffe9a8;font-family:"Yuji Syuku",serif;font-size:clamp(20px,5vw,30px);padding:10px 26px;border-radius:16px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;text-align:center;max-width:92vw}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.modal{position:fixed;inset:0;background:rgba(6,8,24,.78);display:none;align-items:center;justify-content:center;z-index:40;padding:14px}
+.modal.open{display:flex}
+.card{background:linear-gradient(180deg,#fff6e0,#ffe9c4);color:#3a2410;border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{font-family:"Yuji Syuku",serif;font-size:32px;margin:0 0 4px;color:#b03a2e}
+.bigscore{font-size:44px;font-weight:800;color:#b03a2e;line-height:1.1}
+#catchList{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.catchTag{background:#fff;border:1.5px solid #e0b96a;border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}
+.catchTag .new{color:#c0392b}
+.dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px}
+.dexCell{background:#fff;border:1.5px solid #e8cf9a;border-radius:14px;padding:8px 4px;font-size:13px}
+.dexCell canvas{width:96px;height:64px}
+.dexCell.locked{opacity:.55;filter:grayscale(1)}
+.dexCell .nm{font-weight:800}
+.dexCell .jp{color:#8a6a3a;font-size:12px}
+.rar-common{color:#5a7a5a}.rar-rare{color:#2e6fb0}.rar-epic{color:#8e44ad}.rar-legendary{color:#d4880f}
+footer{text-align:center;padding:18px 10px 34px;font-size:13.5px;color:#aebcf0;line-height:2}
+footer a{color:#ffd76a;text-decoration:none;margin:0 6px;white-space:nowrap}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="lanterns">🏮🏮🏮🏮🏮</div>
+  <h1>金魚すくい</h1>
+  <p class="sub">Kingyo Sukui — scoop goldfish with a fragile paper net (poi)!</p>
+</header>
+<div class="wrap">
+  <div class="hud">
+    <span class="chip">🐟 Caught: <span id="caughtN">0</span></span>
+    <span class="chip">⭐ Score: <span id="scoreN">0</span></span>
+    <span class="chip">🏆 Best: <span id="bestN">0</span></span>
+    <div id="poiBarWrap">Poi <div id="poiBarOuter"><div id="poiBar"></div></div><span id="poiPct">100%</span></div>
+  </div>
+  <div id="tank"><canvas id="game" width="720" height="720"></canvas></div>
+  <div class="controls">
+    <button id="startBtn">🎐 Start Scooping</button>
+    <button id="dexBtn" class="alt">📖 Encyclopedia (<span id="dexN">0</span>/12)</button>
+    <button id="soundBtn" class="gold">🔊 Sound: On</button>
+  </div>
+  <div class="how">
+    <b>How to play:</b> Press and <b>drag</b> to move the paper net (poi) through the water.
+    <b>Release</b> to lift it and scoop every goldfish inside the ring.
+    Big, fast fish strain the wet paper more — and dragging quickly wears it out too.
+    When the poi tears, the game ends. Collect all <b>12 varieties</b>, including the legendary Golden Kingyo!
+    Your encyclopedia is saved on this device only.
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="resultModal">
+  <div class="card">
+    <h2 id="resultTitle">The poi tore!</h2>
+    <div>🐟 <span id="rCaught">0</span> goldfish scooped</div>
+    <div class="bigscore"><span id="rScore">0</span> pts</div>
+    <div id="rBest"></div>
+    <div id="catchList"></div>
+    <div class="controls">
+      <button id="againBtn">🎐 Play Again</button>
+      <button id="cardBtn" class="alt">🖼️ Result Card PNG</button>
+      <button id="shareBtn" class="gold">🔗 Copy Share URL</button>
+      <button id="xBtn" class="alt">𝕏 Share on X</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dexModal">
+  <div class="card">
+    <h2>Goldfish Encyclopedia</h2>
+    <div id="dexProgress"></div>
+    <div class="dexGrid" id="dexGrid"></div>
+    <div class="controls"><button id="dexClose">Close</button></div>
+  </div>
+</div>
+
+<footer>
+  <div>More Japanese mini-apps:</div>
+  <a href="https://kurimob-cmd.github.io/KamonMaker/">家紋 Kamon</a>·
+  <a href="https://kurimob-cmd.github.io/WagaraMaker/">和柄 Wagara</a>·
+  <a href="https://kurimob-cmd.github.io/WairoMaker/">和色 Wairo</a>·
+  <a href="https://kurimob-cmd.github.io/WaonMixer/">和音 Waon</a>·
+  <a href="https://kurimob-cmd.github.io/OmamoriMaker/">お守り Omamori</a>·
+  <a href="https://kurimob-cmd.github.io/EkinameMaker/">駅名標 Ekiname</a>·
+  <a href="https://kurimob-cmd.github.io/DarumaMaker/">だるま Daruma</a>·
+  <a href="https://kurimob-cmd.github.io/ZenGarden/">禅の砂庭 Zen Garden</a>
+  <div>Free · No sign-up · Data stays on your device</div>
+</footer>
+
+<script>
+"use strict";
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=720,H=720,POI_R=66;
+const TYPES=[
+ {id:'wakin',name:'Wakin',jp:'和金',rarity:'common',pts:10,weight:22,size:[20,27],speed:1.15,body:'#e84a30',body2:'#ff8a5c',fin:'rgba(255,140,90,0.8)',shape:'slim',dorsal:true},
+ {id:'sarasa',name:'Sarasa Wakin',jp:'更紗和金',rarity:'common',pts:15,weight:16,size:[20,27],speed:1.1,body:'#f6f0e2',body2:'#ffffff',fin:'rgba(255,180,150,0.8)',shape:'slim',dorsal:true,pattern:'sarasa'},
+ {id:'comet',name:'Comet',jp:'コメット',rarity:'common',pts:20,weight:12,size:[19,25],speed:1.9,body:'#f07f2e',body2:'#ffb066',fin:'rgba(255,170,100,0.8)',shape:'slim',dorsal:true,longTail:true},
+ {id:'demekin',name:'Demekin',jp:'出目金',rarity:'rare',pts:40,weight:11,size:[22,29],speed:.85,body:'#e84a30',body2:'#ff9a6a',fin:'rgba(255,140,90,0.8)',shape:'round',dorsal:true,tele:true},
+ {id:'blackdeme',name:'Black Demekin',jp:'黒出目金',rarity:'rare',pts:60,weight:8,size:[22,29],speed:.85,body:'#2b2b38',body2:'#5a5a72',fin:'rgba(90,90,120,0.8)',shape:'round',dorsal:true,tele:true},
+ {id:'ryukin',name:'Ryukin',jp:'琉金',rarity:'rare',pts:55,weight:9,size:[24,32],speed:.95,body:'#e84a30',body2:'#ffc0a0',fin:'rgba(255,160,120,0.8)',shape:'hump',dorsal:true,longTail:true,pattern:'sarasa'},
+ {id:'ranchu',name:'Ranchu',jp:'らんちゅう',rarity:'epic',pts:90,weight:7,size:[25,33],speed:.7,body:'#f2b13c',body2:'#ffd98a',fin:'rgba(255,210,130,0.8)',shape:'ranchu',dorsal:false},
+ {id:'azuma',name:'Azumanishiki',jp:'東錦',rarity:'epic',pts:120,weight:5,size:[25,33],speed:.72,body:'#f4ead8',body2:'#ffffff',fin:'rgba(200,180,220,0.8)',shape:'ranchu',dorsal:false,pattern:'calico'},
+ {id:'pearl',name:'Pearlscale',jp:'ピンポンパール',rarity:'epic',pts:110,weight:5,size:[24,31],speed:.68,body:'#f6e3d8',body2:'#ffffff',fin:'rgba(255,190,180,0.8)',shape:'ball',dorsal:true,pearl:true,pattern:'sarasa'},
+ {id:'shubunkin',name:'Shubunkin',jp:'朱文金',rarity:'rare',pts:65,weight:6,size:[20,27],speed:1.35,body:'#cfd8e8',body2:'#ffffff',fin:'rgba(170,190,230,0.8)',shape:'slim',dorsal:true,pattern:'calico'},
+ {id:'sakura',name:'Sakura Kingyo',jp:'桜金魚',rarity:'epic',pts:150,weight:3,size:[21,27],speed:1.25,body:'#f7b8c8',body2:'#ffe3ec',fin:'rgba(255,200,220,0.8)',shape:'slim',dorsal:true,petals:true},
+ {id:'golden',name:'Golden Kingyo',jp:'黄金金魚',rarity:'legendary',pts:400,weight:1.2,size:[26,34],speed:1.7,body:'#d99a16',body2:'#ffe27a',fin:'rgba(255,220,110,0.8)',shape:'hump',dorsal:true,longTail:true,golden:true},
+];
+const byId={};TYPES.forEach(t=>byId[t.id]=t);
+let dex={};try{dex=JSON.parse(localStorage.getItem('kingyoDex')||'{}')}catch(e){dex={}}
+let best=+localStorage.getItem('kingyoBest')||0;
+let fish=[],ripples=[],splashes=[],bubbles=[],caught=[],score=0,poi=100,playing=false,over=false;
+let poiPos={x:W/2,y:H/2},dragging=false,liftT=0,tearT=0,pointerIn=false,lastMove=null,time=0;
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1900)}
+function pickType(){let tot=TYPES.reduce((s,t)=>s+t.weight,0),r=Math.random()*tot;for(const t of TYPES){r-=t.weight;if(r<=0)return t}return TYPES[0]}
+function spawn(t){t=t||pickType();const s=t.size[0]+Math.random()*(t.size[1]-t.size[0]);
+ return{type:t,x:70+Math.random()*(W-140),y:70+Math.random()*(H-140),ang:Math.random()*Math.PI*2,
+  size:s,speed:t.speed*(0.8+Math.random()*0.45),phase:Math.random()*10,seed:Math.random()*1000,
+  turn:(Math.random()-.5)*.02,caughtT:0}}
+function fillFish(){while(fish.length<14)fish.push(spawn())}
+for(let i=0;i<26;i++)bubbles.push({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*3.5,v:.25+Math.random()*.6});
+
+/* ---------- fish drawing ---------- */
+function drawFish(c,f,scale){
+ const t=f.type,s=f.size*(scale||1),ph=f.phase;
+ c.save();c.translate(f.x,f.y);c.rotate(f.ang);
+ const wag=Math.sin(ph)*0.28,tl=s*(t.longTail?2.0:1.45);
+ // tail (flowing double fin)
+ for(const dir of[-1,1]){
+  c.beginPath();c.moveTo(-s*.78,0);
+  c.quadraticCurveTo(-s*.78-tl*.55,dir*s*.05+wag*s*.5,-s*.78-tl*.72,dir*s*1.05+wag*s*.9);
+  c.quadraticCurveTo(-s*1.15,dir*s*.22+wag*s*.35,-s*.72,s*.18*dir);
+  c.closePath();c.fillStyle=t.fin;c.fill();c.fill();
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=Math.max(1,s*.03);c.stroke();
+ }
+ // body shape
+ const bw=t.shape==='slim'?0.46:t.shape==='ball'?0.78:t.shape==='ranchu'?0.72:0.62;
+ const bl=t.shape==='slim'?1.25:1.02;
+ c.beginPath();
+ c.moveTo(s*bl,0);
+ c.quadraticCurveTo(s*.55,-s*bw*(t.shape==='hump'?1.25:1),-s*.1,-s*bw);
+ c.quadraticCurveTo(-s*.85,-s*bw*.72,-s*.92,0);
+ c.quadraticCurveTo(-s*.85,s*bw*.72,-s*.1,s*bw);
+ c.quadraticCurveTo(s*.55,s*bw,s*bl,0);
+ c.closePath();
+ const g=c.createLinearGradient(0,-s*bw,0,s*bw);
+ g.addColorStop(0,t.body);g.addColorStop(.45,t.body2);g.addColorStop(1,t.body);
+ c.fillStyle=g;c.fill();
+ c.save();c.clip();
+ // patterns (seeded)
+ let seed=f.seed;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ if(t.pattern==='sarasa'||t.pattern==='calico'){
+   const cols=t.pattern==='calico'?['#e84a30','#2b2b38','#7a9cc6']:['#e84a30'];
+   for(let i=0;i<7;i++){c.beginPath();c.fillStyle=cols[i%cols.length];
+     c.ellipse((rnd()*1.7-.85)*s,(rnd()*1.1-.55)*s,s*(.2+rnd()*.32),s*(.14+rnd()*.2),rnd()*3,0,7);c.fill()}
+ }
+ // scales
+ c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=Math.max(1,s*.035);
+ const rows=t.pearl?4:5;
+ for(let rI=0;rI<rows;rI++)for(let cI=0;cI<6;cI++){
+   const sx=s*.75-cI*s*.26-(rI%2)*s*.13,sy=-s*bw*.75+rI*s*bw*1.5/(rows-1);
+   c.beginPath();c.arc(sx,sy,s*(t.pearl?.17:.13),Math.PI*.15,Math.PI*.85);c.stroke();
+   if(t.pearl){c.beginPath();c.fillStyle='rgba(255,255,255,.5)';c.arc(sx,sy+s*.05,s*.05,0,7);c.fill()}
+ }
+ // sheen
+ const sg=c.createLinearGradient(-s,0,s,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.55,'rgba(255,255,255,.38)');sg.addColorStop(1,'rgba(255,255,255,0)');
+ c.fillStyle=sg;c.fillRect(-s,-s*bw,2*s,2*s*bw);
+ c.restore();
+ // dorsal fin
+ if(t.dorsal){c.beginPath();c.moveTo(s*.35,-s*bw*.8);
+   c.quadraticCurveTo(-s*.1,-s*bw*1.45,-s*.62,-s*bw*.62);
+   c.quadraticCurveTo(-s*.1,-s*bw*.85,s*.35,-s*bw*.8);c.fillStyle=t.fin;c.fill()}
+ // pectoral fins
+ for(const dir of[-1,1]){const flap=Math.sin(ph*1.6)*.35;
+  c.save();c.translate(s*.42,s*bw*.55*dir);c.rotate(dir*(.7+flap));
+  c.beginPath();c.ellipse(s*.34,0,s*.36,s*.15,0,0,7);c.fillStyle=t.fin;c.fill();c.restore()}
+ // ranchu head growth (wen)
+ if(t.shape==='ranchu'){c.beginPath();c.fillStyle=t.pattern==='calico'?'#e8a0a0':'#f7c46a';
+   c.ellipse(s*.82,0,s*.34,s*.42,0,0,7);c.fill();
+   c.fillStyle='rgba(255,255,255,.35)';
+   for(let i=0;i<5;i++){c.beginPath();c.arc(s*(.68+((i*37)%30)/100),s*(((i*53)%50)-25)/100,s*.11,0,7);c.fill()}}
+ // eyes
+ if(t.tele){for(const dir of[-1,1]){
+   c.beginPath();c.fillStyle=t.body;c.arc(s*.78,dir*s*.5,s*.27,0,7);c.fill();
+   c.beginPath();c.fillStyle='#14141c';c.arc(s*.82,dir*s*.56,s*.16,0,7);c.fill();
+   c.beginPath();c.fillStyle='#fff';c.arc(s*.88,dir*s*.5,s*.055,0,7);c.fill();
+ }}else{for(const dir of[-1,1]){
+   c.beginPath();c.fillStyle='#fff';c.arc(s*.86,dir*s*.3,s*.13,0,7);c.fill();
+   c.beginPath();c.fillStyle='#14141c';c.arc(s*.9,dir*s*.3,s*.085,0,7);c.fill();
+   c.beginPath();c.fillStyle='#fff';c.arc(s*.94,dir*s*.26,s*.03,0,7);c.fill();
+ }}
+ // mouth + gill
+ c.strokeStyle='rgba(90,30,20,.45)';c.lineWidth=Math.max(1,s*.04);
+ c.beginPath();c.arc(s*bl*.97,0,s*.09,-1.1,1.1);c.stroke();
+ c.beginPath();c.arc(s*.58,0,s*bw*.72,-1.15,1.15);c.stroke();
+ if(t.golden){c.fillStyle='rgba(255,240,170,.95)';
+   for(let i=0;i<4;i++){const a=ph*2+i*1.7,sx=Math.cos(a)*s*1.05,sy=Math.sin(a)*s*.7;
+     c.beginPath();c.moveTo(sx,sy-s*.16);c.lineTo(sx+s*.05,sy);c.lineTo(sx,sy+s*.16);c.lineTo(sx-s*.05,sy);c.fill()}}
+ if(t.petals){c.fillStyle='rgba(255,210,225,.9)';
+   for(let i=0;i<3;i++){const a=ph+i*2.1;c.beginPath();
+     c.ellipse(Math.cos(a)*s*1.1,Math.sin(a)*s*.8,s*.13,s*.07,a,0,7);c.fill()}}
+ c.restore();
+}
+
+/* ---------- audio ---------- */
+let AC=null,soundOn=true,bgmTimer=null,step=0;
+function audio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ // gentle water loop
+ const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.5;
+ const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+ const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+ const gn=AC.createGain();gn.gain.value=.028;
+ const lfo=AC.createOscillator();lfo.frequency.value=.17;
+ const lg=AC.createGain();lg.gain.value=.014;lfo.connect(lg);lg.connect(gn.gain);
+ src.connect(f);f.connect(gn);gn.connect(AC.destination);src.start();lfo.start();
+ startBGM();
+}
+function tone(freq,dur,type,vol,slideTo,delay){
+ if(!AC||!soundOn)return;const t0=AC.currentTime+(delay||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||.12,t0+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.05);
+}
+function noiseBurst(dur,freq,vol){
+ if(!AC||!soundOn)return;const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=AC.createBufferSource();src.buffer=buf;
+ const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.7;
+ const g=AC.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(AC.destination);src.start();
+}
+function startBGM(){
+ if(bgmTimer)return;
+ const melody=[587,659,784,880,784,659,587,494,587,659,587,440,494,587,0,0,
+               587,659,784,1047,880,784,659,587,659,587,494,440,494,0,587,0];
+ bgmTimer=setInterval(()=>{if(!soundOn||!AC)return;const s=step%32;
+   // taiko: deep thump on beats
+   if(s%8===0)tone(82,.34,'sine',.30,48);
+   if(s%8===4)tone(98,.22,'sine',.18,58);
+   if(s%4===2)noiseBurst(.05,2600,.03); // shime tick
+   const n=melody[s];
+   if(n){ // shinobue-ish flute with vibrato
+     const t0=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+     o.type='sine';o.frequency.value=n;
+     const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=5.5;vg.gain.value=n*.008;
+     vib.connect(vg);vg.connect(o.frequency);
+     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.045,t0+.06);
+     g.gain.setValueAtTime(.045,t0+.3);g.gain.linearRampToValueAtTime(0,t0+.46);
+     o.connect(g);g.connect(AC.destination);o.start(t0);vib.start(t0);o.stop(t0+.5);vib.stop(t0+.5);
+   }
+   step++;
+ },240);
+}
+const sfx={
+ splash(){noiseBurst(.35,900,.20);tone(320,.18,'sine',.05,140)},
+ plip(){tone(520+Math.random()*240,.14,'sine',.09,180)},
+ catchSfx(rar){this.splash();const base=rar==='legendary'?1047:rar==='epic'?880:rar==='rare'?784:659;
+   [1,1.25,1.5,2].forEach((m,i)=>tone(base*m,.3,'triangle',.10,null,i*.07))},
+ tear(){noiseBurst(.7,1800,.30);tone(220,.6,'sawtooth',.05,60)},
+};
+
+/* ---------- game logic ---------- */
+function updateHUD(){$('caughtN').textContent=caught.length;$('scoreN').textContent=score;
+ $('bestN').textContent=best;$('dexN').textContent=Object.keys(dex).length;
+ $('poiBar').style.width=Math.max(0,poi)+'%';$('poiPct').textContent=Math.max(0,Math.round(poi))+'%';
+ $('poiBar').style.background=poi<28?'#e05252':poi<55?'linear-gradient(90deg,#e0a052,#ffd76a)':'linear-gradient(90deg,#7fd08a,#ffd76a)'}
+function startGame(){caught=[];score=0;poi=100;over=false;playing=true;tearT=0;fish=[];fillFish();
+ $('resultModal').classList.remove('open');updateHUD();toast('Drag to move · Release to scoop!')}
+function wear(amount){poi-=amount;updateHUD()}
+function scoop(){
+ if(!playing||over)return;
+ liftT=1;sfx.splash();
+ ripples.push({x:poiPos.x,y:poiPos.y,r:POI_R*.6,a:.8});
+ for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*3.4;
+   splashes.push({x:poiPos.x+Math.cos(a)*POI_R*.8,y:poiPos.y+Math.sin(a)*POI_R*.8,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,r:1.5+Math.random()*3,life:1})}
+ const inside=fish.filter(f=>Math.hypot(f.x-poiPos.x,f.y-poiPos.y)<POI_R*.98);
+ if(!inside.length){wear(3);toast('Missed! The paper got wetter…');checkBreak();return}
+ let cost=0,gained=0;const names=[];
+ for(const f of inside){
+   const pts=Math.round(f.type.pts*(0.8+f.size/30));
+   gained+=pts;names.push(f.type);
+   cost+=3.2+f.size/5.2+f.speed*2.6; // big & fast fish strain the paper
+   const isNew=!dex[f.type.id];
+   dex[f.type.id]=(dex[f.type.id]||0)+1;
+   caught.push({id:f.type.id,pts,isNew});
+   fish.splice(fish.indexOf(f),1);
+ }
+ score+=gained;wear(cost);
+ localStorage.setItem('kingyoDex',JSON.stringify(dex));
+ const bestRar=names.some(t=>t.rarity==='legendary')?'legendary':names.some(t=>t.rarity==='epic')?'epic':names.some(t=>t.rarity==='rare')?'rare':'common';
+ sfx.catchSfx(bestRar);
+ toast(names.map(t=>t.name).join(' + ')+'  +'+gained+' pts!');
+ setTimeout(fillFish,600);updateHUD();checkBreak();
+}
+function checkBreak(){
+ if(poi>0||over)return;over=true;playing=false;tearT=1;sfx.tear();
+ if(score>best){best=score;localStorage.setItem('kingyoBest',best)}
+ updateHUD();setTimeout(showResult,900);
+}
+function showResult(){
+ $('resultTitle').textContent=caught.length>=10?'Festival champion!':caught.length>=5?'Great scooping!':'The poi tore!';
+ $('rCaught').textContent=caught.length;$('rScore').textContent=score;
+ $('rBest').textContent='🏆 Best: '+best+' pts · 📖 Encyclopedia: '+Object.keys(dex).length+'/12';
+ $('catchList').innerHTML=caught.length?caught.map(c=>'<span class="catchTag">'+byId[c.id].name+' +'+c.pts+(c.isNew?' <span class="new">NEW!</span>':'')+'</span>').join(''):'<span class="catchTag">No goldfish this time…</span>';
+ $('resultModal').classList.add('open');
+}
+function shareURL(){
+ const ids=caught.map(c=>c.id).join(',');
+ return location.origin+location.pathname+'#s='+score+'&c='+ids;
+}
+
+/* ---------- rendering ---------- */
+function draw(){
+ time+=1/60;
+ // water
+ const g=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,W*.72);
+ g.addColorStop(0,'#3fa7c9');g.addColorStop(.6,'#22779e');g.addColorStop(1,'#155a7d');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // caustic light patches
+ ctx.save();ctx.globalAlpha=.13;ctx.fillStyle='#cfefff';
+ for(let i=0;i<14;i++){const x=(i*173+Math.sin(time*.4+i)*36)%W,y=(i*251+Math.cos(time*.33+i*2)*30)%H;
+   ctx.beginPath();ctx.ellipse(x,y,58+((i*37)%50),16,Math.sin(i)*.8,0,7);ctx.fill()}
+ ctx.restore();
+ // pebbles / sand specks
+ ctx.fillStyle='rgba(20,60,80,.35)';
+ for(let i=0;i<40;i++){ctx.beginPath();ctx.arc((i*197)%W,(i*311)%H,2+(i%4),0,7);ctx.fill()}
+ // bubbles
+ ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;
+ for(const b of bubbles){b.y-=b.v;if(b.y<-6){b.y=H+6;b.x=Math.random()*W}
+   ctx.beginPath();ctx.arc(b.x+Math.sin(time*2+b.r*9)*3,b.y,b.r,0,7);ctx.stroke()}
+ // fish (sorted small first)
+ const sorted=[...fish].sort((a,b)=>a.size-b.size);
+ for(const f of sorted){
+   f.phase+=.16+f.speed*.1;f.turn+=(Math.random()-.5)*.004;f.turn*=.96;f.ang+=f.turn;
+   // flee a fast-moving poi a little
+   if(dragging){const d=Math.hypot(f.x-poiPos.x,f.y-poiPos.y);
+     if(d<POI_R*1.7){const away=Math.atan2(f.y-poiPos.y,f.x-poiPos.x);
+       let da=away-f.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+       f.ang+=da*.03}}
+   f.x+=Math.cos(f.ang)*f.speed;f.y+=Math.sin(f.ang)*f.speed;
+   const m=46;
+   if(f.x<m||f.x>W-m||f.y<m||f.y>H-m){
+     const toC=Math.atan2(H/2-f.y,W/2-f.x);let da=toC-f.ang;
+     while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;f.ang+=da*.09;
+     f.x=Math.max(24,Math.min(W-24,f.x));f.y=Math.max(24,Math.min(H-24,f.y));
+   }
+   // soft shadow
+   ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#06344a';
+   ctx.beginPath();ctx.ellipse(f.x+7,f.y+11,f.size*1.15,f.size*.5,f.ang,0,7);ctx.fill();ctx.restore();
+   drawFish(ctx,f);
+ }
+ // ripples
+ ripples=ripples.filter(r=>r.a>0);
+ for(const r of ripples){r.r+=2.6;r.a-=.02;ctx.strokeStyle='rgba(255,255,255,'+r.a+')';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.stroke();
+   ctx.beginPath();ctx.arc(r.x,r.y,r.r*.72,0,7);ctx.stroke()}
+ if(dragging&&Math.random()<.5)ripples.push({x:poiPos.x,y:poiPos.y,r:POI_R*.85,a:.35});
+ // splashes
+ splashes=splashes.filter(p=>p.life>0);
+ for(const p of splashes){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.life-=.03;
+   ctx.fillStyle='rgba(220,245,255,'+Math.max(0,p.life)+')';
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+ // poi (paper net)
+ if(playing||over||pointerIn){
+   const lift=liftT>0?Math.sin((1-liftT)*Math.PI)*26:0;if(liftT>0)liftT-=.045;
+   const px=poiPos.x,py=poiPos.y-lift,sc=1+lift/160;
+   ctx.save();ctx.translate(px,py);ctx.scale(sc,sc);
+   ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#06344a';
+   ctx.beginPath();ctx.ellipse(6,12+lift*.4,POI_R,POI_R*.92,0,0,7);ctx.fill();ctx.restore();
+   // handle
+   ctx.strokeStyle='#a9743f';ctx.lineWidth=9;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(POI_R*.68,POI_R*.68);ctx.lineTo(POI_R*1.85,POI_R*1.85);ctx.stroke();
+   ctx.strokeStyle='#c98d52';ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(POI_R*.68,POI_R*.68);ctx.lineTo(POI_R*1.85,POI_R*1.85);ctx.stroke();
+   // paper
+   const wet=1-Math.max(0,poi)/100;
+   ctx.beginPath();ctx.arc(0,0,POI_R,0,7);
+   ctx.fillStyle='rgba(255,252,240,'+(dragging?.34:.5)+')';ctx.fill();
+   ctx.fillStyle='rgba(190,220,235,'+(wet*.4)+')';
+   ctx.beginPath();ctx.arc(-POI_R*.25,POI_R*.2,POI_R*.62,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(POI_R*.35,-POI_R*.3,POI_R*.45,0,7);ctx.fill();
+   // highlight fish inside
+   if(dragging){const n=fish.filter(f=>Math.hypot(f.x-poiPos.x,f.y-poiPos.y)<POI_R*.98).length;
+     if(n){ctx.fillStyle='rgba(255,215,106,.25)';ctx.beginPath();ctx.arc(0,0,POI_R,0,7);ctx.fill();
+       ctx.fillStyle='#fff';ctx.font='bold 26px "Kaisei Tokumin",serif';ctx.textAlign='center';
+       ctx.fillText('×'+n,0,-POI_R-12)}}
+   // tears as durability falls
+   ctx.strokeStyle='rgba(120,90,60,.85)';ctx.lineWidth=2;
+   const tears=over?7:poi<25?4:poi<50?2:poi<75?1:0;
+   for(let i=0;i<tears;i++){const a=i*2.4+1;ctx.beginPath();
+     ctx.moveTo(Math.cos(a)*POI_R*.15,Math.sin(a)*POI_R*.15);
+     ctx.lineTo(Math.cos(a+.4)*POI_R*.55,Math.sin(a+.4)*POI_R*.55);
+     ctx.lineTo(Math.cos(a+.15)*POI_R*.92,Math.sin(a+.15)*POI_R*.92);ctx.stroke()}
+   if(over){ctx.beginPath();ctx.fillStyle='rgba(20,90,120,.55)';
+     ctx.moveTo(-POI_R*.5,-POI_R*.3);ctx.lineTo(POI_R*.4,-POI_R*.55);ctx.lineTo(POI_R*.15,POI_R*.5);ctx.lineTo(-POI_R*.45,POI_R*.35);ctx.closePath();ctx.fill()}
+   // bamboo ring
+   ctx.beginPath();ctx.arc(0,0,POI_R,0,7);ctx.strokeStyle='#b9834a';ctx.lineWidth=8;ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,POI_R,0,7);ctx.strokeStyle='#e0aa68';ctx.lineWidth=3;ctx.stroke();
+   ctx.restore();
+ }
+ // wooden rim vignette
+ ctx.strokeStyle='rgba(110,69,37,.9)';ctx.lineWidth=14;ctx.strokeRect(0,0,W,H);
+ ctx.strokeStyle='rgba(160,105,55,.8)';ctx.lineWidth=4;ctx.strokeRect(9,9,W-18,H-18);
+ if(!playing&&!over){
+   ctx.fillStyle='rgba(10,20,50,.45)';ctx.fillRect(0,0,W,H);
+   ctx.fillStyle='#ffd76a';ctx.font='64px "Yuji Syuku",serif';ctx.textAlign='center';
+   ctx.fillText('金魚すくい',W/2,H/2-16);
+   ctx.fillStyle='#fff8ec';ctx.font='bold 24px "Kaisei Tokumin",serif';
+   ctx.fillText('Press “Start Scooping”!',W/2,H/2+34);
+ }
+ requestAnimationFrame(draw);
+}
+
+/* ---------- input ---------- */
+function toTank(e){const r=cv.getBoundingClientRect();
+ return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{audio();if(AC&&AC.state==='suspended')AC.resume();
+ if(!playing)return;dragging=true;pointerIn=true;poiPos=toTank(e);lastMove={...poiPos,t:performance.now()};
+ cv.setPointerCapture(e.pointerId);sfx.plip();
+ ripples.push({x:poiPos.x,y:poiPos.y,r:POI_R*.7,a:.6});e.preventDefault()});
+cv.addEventListener('pointermove',e=>{pointerIn=true;const p=toTank(e);
+ if(dragging&&playing){
+   const now=performance.now(),dt=Math.max(1,now-(lastMove?lastMove.t:now));
+   const dist=Math.hypot(p.x-poiPos.x,p.y-poiPos.y),vel=dist/dt; // px per ms
+   if(vel>0.55)wear((vel-0.55)*dist*0.012); // fast dragging strains wet paper
+   if(poi<=0&&!over){dragging=false;checkBreak()}
+   lastMove={...p,t:now};
+ }
+ poiPos=p});
+function endDrag(e){if(dragging&&playing){dragging=false;scoop()}dragging=false}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',()=>{dragging=false});
+cv.addEventListener('pointerleave',()=>{pointerIn=false});
+
+/* ---------- dex / result card / share ---------- */
+function renderDex(){
+ $('dexProgress').textContent='Collected '+Object.keys(dex).length+' / 12 varieties';
+ $('dexGrid').innerHTML=TYPES.map(t=>{
+   const n=dex[t.id]||0;
+   return '<div class="dexCell'+(n?'':' locked')+'"><canvas width="192" height="128" data-dex="'+t.id+'"></canvas>'+
+   '<div class="nm">'+(n?t.name:'？？？')+'</div><div class="jp">'+(n?t.jp:'not caught yet')+'</div>'+
+   '<div class="rar-'+t.rarity+'">★ '+t.rarity+' · '+t.pts+' pts</div>'+
+   (n?'<div>caught ×'+n+'</div>':'')+'</div>'}).join('');
+ document.querySelectorAll('[data-dex]').forEach(c=>{
+   const t=byId[c.dataset.dex],g=c.getContext('2d');
+   g.fillStyle='#2b86ad';g.fillRect(0,0,192,128);
+   drawFish(g,{type:t,x:96,y:64,ang:-.12,size:30,phase:1.2,seed:42});
+ });
+}
+function resultCard(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ const grad=g.createLinearGradient(0,0,0,1350);grad.addColorStop(0,'#1d2a5e');grad.addColorStop(1,'#0e1430');
+ g.fillStyle=grad;g.fillRect(0,0,1080,1350);
+ g.fillStyle='#3fa7c9';g.beginPath();g.roundRect(60,300,960,640,36);g.fill();
+ g.textAlign='center';g.fillStyle='#ffd76a';g.font='110px "Yuji Syuku",serif';
+ g.fillText('金魚すくい',540,170);
+ g.fillStyle='#fff8ec';g.font='bold 44px "Kaisei Tokumin",serif';
+ g.fillText('Kingyo Sukui — Goldfish Scooping',540,245);
+ const show=caught.slice(0,12);
+ show.forEach((cc,i)=>{const col=i%4,row=Math.floor(i/4);
+   drawFish(g,{type:byId[cc.id],x:190+col*235,y:430+row*200,ang:(i%2?-.15:.12),size:52,phase:i*1.3,seed:i*77+5})});
+ if(!show.length){g.fillStyle='#fff';g.font='bold 48px "Kaisei Tokumin",serif';g.fillText('No goldfish… next time!',540,620)}
+ g.fillStyle='#ffd76a';g.font='bold 96px "Kaisei Tokumin",serif';
+ g.fillText(score+' pts',540,1080);
+ g.fillStyle='#fff8ec';g.font='bold 46px "Kaisei Tokumin",serif';
+ g.fillText('🐟 '+caught.length+' scooped · 📖 '+Object.keys(dex).length+'/12 varieties',540,1160);
+ g.font='38px "Kaisei Tokumin",serif';g.fillStyle='#aebcf0';
+ g.fillText('kurimob-cmd.github.io/KingyoSukui',540,1260);
+ const a=document.createElement('a');a.download='kingyo-sukui-result.png';a.href=c.toDataURL('image/png');a.click();
+}
+$('startBtn').onclick=()=>{audio();if(AC&&AC.state==='suspended')AC.resume();startGame()};
+$('againBtn').onclick=()=>{audio();startGame()};
+$('dexBtn').onclick=()=>{renderDex();$('dexModal').classList.add('open')};
+$('dexClose').onclick=()=>$('dexModal').classList.remove('open');
+$('dexModal').addEventListener('click',e=>{if(e.target.id==='dexModal')e.target.classList.remove('open')});
+$('cardBtn').onclick=resultCard;
+$('shareBtn').onclick=async()=>{const u=shareURL();
+ try{await navigator.clipboard.writeText(u);toast('Share URL copied!')}catch(e){prompt('Copy this URL:',u)}};
+$('xBtn').onclick=()=>{const text='I scooped '+caught.length+' goldfish for '+score+' pts at Kingyo Sukui! 🐟🏮 Can you catch the legendary Golden Kingyo?';
+ window.open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(shareURL()),'_blank')};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off';
+ if(soundOn){audio();if(AC&&AC.state==='suspended')AC.resume()}};
+
+/* shared result from URL hash */
+(function(){
+ const m=location.hash.match(/s=(\d+).*c=([\w,]*)/);
+ if(m&&+m[1]>0){const ids=m[2]?m[2].split(',').filter(id=>byId[id]):[];
+   setTimeout(()=>toast('A friend scooped '+ids.length+' goldfish for '+m[1]+' pts! Beat that!'),600)}
+})();
+fillFish();updateHUD();draw();
+window.__game={get fish(){return fish},get poi(){return poi},get score(){return score},
+ get caught(){return caught},get playing(){return playing},get over(){return over},
+ start:startGame,scoopAt(x,y){poiPos={x,y};scoop()},
+ setPoi(v){poi=v;updateHUD()},dex:()=>dex,TYPES};
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6eab04615e0d4e8c944a2d7a89e90d4f"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
