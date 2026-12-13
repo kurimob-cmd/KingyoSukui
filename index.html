@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kingyo Sukui — Goldfish Scooping | 金魚すくい</title>
 <meta name="description" content="Scoop goldfish with a fragile paper net at a Japanese summer festival. 12 varieties to collect in your encyclopedia. Free, no sign-up, runs in your browser.">
 <meta property="og:title" content="Kingyo Sukui — Goldfish Scooping">
@@ -51,10 +51,15 @@ button.gold{background:#d99a26;box-shadow:0 4px 0 #96690f;color:#2a1c00}
 .dexCell.locked{opacity:.55;filter:grayscale(1)}
 .dexCell .nm{font-weight:800}
 .dexCell .jp{color:#8a6a3a;font-size:12px}
-.rar-common{color:#5a7a5a}.rar-rare{color:#2e6fb0}.rar-epic{color:#8e44ad}.rar-legendary{color:#d4880f}
+.rar-common{color:#5a7a5a}.rar-rare{color:#2e6fb0}.rar-epic{color:#8e44ad}.rar-legendary{color:#9c6206}
 footer{text-align:center;padding:18px 10px 34px;font-size:13.5px;color:#aebcf0;line-height:2}
 footer a{color:#ffd76a;text-decoration:none;margin:0 6px;white-space:nowrap}
 footer a:hover{text-decoration:underline}
+
+:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -70,11 +75,11 @@ footer a:hover{text-decoration:underline}
     <span class="chip">🏆 Best: <span id="bestN">0</span></span>
     <div id="poiBarWrap">Poi <div id="poiBarOuter"><div id="poiBar"></div></div><span id="poiPct">100%</span></div>
   </div>
-  <div id="tank"><canvas id="game" width="720" height="720"></canvas></div>
+  <div id="tank"><canvas id="game" width="720" height="720" role="img" aria-label="Goldfish scooping game. Drag to move the paper net, release to scoop."></canvas></div>
   <div class="controls">
     <button id="startBtn">🎐 Start Scooping</button>
     <button id="dexBtn" class="alt">📖 Encyclopedia (<span id="dexN">0</span>/12)</button>
-    <button id="soundBtn" class="gold">🔊 Sound: On</button>
+    <button id="soundBtn" class="gold" aria-pressed="true">🔊 Sound: On</button>
   </div>
   <div class="how">
     <b>How to play:</b> Press and <b>drag</b> to move the paper net (poi) through the water.
@@ -85,7 +90,7 @@ footer a:hover{text-decoration:underline}
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" aria-live="polite"></div>
 
 <div class="modal" id="resultModal">
   <div class="card">
@@ -479,7 +484,7 @@ function renderDex(){
  $('dexProgress').textContent='Collected '+Object.keys(dex).length+' / 12 varieties';
  $('dexGrid').innerHTML=TYPES.map(t=>{
    const n=dex[t.id]||0;
-   return '<div class="dexCell'+(n?'':' locked')+'"><canvas width="192" height="128" data-dex="'+t.id+'"></canvas>'+
+   return '<div class="dexCell'+(n?'':' locked')+'"><canvas width="192" height="128" data-dex="'+t.id+'" role="img" aria-label="'+(n?t.name:'Not caught yet')+'"></canvas>'+
    '<div class="nm">'+(n?t.name:'？？？')+'</div><div class="jp">'+(n?t.jp:'not caught yet')+'</div>'+
    '<div class="rar-'+t.rarity+'">★ '+t.rarity+' · '+t.pts+' pts</div>'+
    (n?'<div>caught ×'+n+'</div>':'')+'</div>'}).join('');
@@ -520,7 +525,7 @@ $('shareBtn').onclick=async()=>{const u=shareURL();
  try{await navigator.clipboard.writeText(u);toast('Share URL copied!')}catch(e){prompt('Copy this URL:',u)}};
 $('xBtn').onclick=()=>{const text='I scooped '+caught.length+' goldfish for '+score+' pts at Kingyo Sukui! 🐟🏮 Can you catch the legendary Golden Kingyo?';
  window.open('https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(shareURL()),'_blank')};
-$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off';
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off';$('soundBtn').setAttribute('aria-pressed',soundOn);
  if(soundOn){audio();if(AC&&AC.state==='suspended')AC.resume()}};
 
 /* shared result from URL hash */
