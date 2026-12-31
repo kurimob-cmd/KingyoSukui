@@ -30,3 +30,4 @@ Kaisei Tokumin (Google Fonts).
 
 Part of the 和 (Wa) mini-app series: KamonMaker, WagaraMaker, WairoMaker,
 WaonMixer, OmamoriMaker, EkinameMaker, DarumaMaker, ZenGarden.
+- When a new version is available, an update notice appears at the bottom of the page. Tap "Update" to switch to the latest version.
